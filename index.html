@@ -463,7 +463,18 @@ html:not(.anim) .marq .rv{scroll-snap-align:center}
 .hs-hint{display:none;align-items:center;gap:10px;margin:16px var(--pad) 0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-muted)}
 .hs-hint svg{width:22px;height:10px;stroke:var(--corten);fill:none;animation:nudge 1.8s var(--ease) infinite}
 @keyframes nudge{0%,100%{transform:none}50%{transform:translateX(6px)}}
-@media (max-width:760px){.hs-hint{display:flex}}
+@media (max-width:760px){
+  .hs-hint{display:flex}
+  /* com animação: carrossel guiado pela rolagem, em vez de arrastar */
+  .anim .hs-track{overflow:visible;scroll-snap-type:none;width:max-content;padding-top:26px}
+  .anim .sp{width:74vw}
+  .anim .sp-img{aspect-ratio:4/3}
+  .anim .hs-progress{margin-top:22px}
+  .anim .sp-n{font-size:72px;top:-10px}
+  .anim .hs-hint{display:none}
+  .anim .hs-intro .lead{font-size:16px;line-height:1.6}
+  .anim .hs-intro .h1{margin-bottom:12px}
+}
 @media (hover:none){.gi figcaption{opacity:1;transform:none;padding:28px 12px 10px;font-size:12px}}
 @media (pointer:coarse){.chip{height:44px}}
 @media (prefers-reduced-motion:reduce){
@@ -1141,13 +1152,14 @@ html:not(.anim) .marq .rv{scroll-snap-align:center}
   /* eventos: cartões com leve parallax interno */
   $$('.ev img').forEach(im => gsap.fromTo(im, { yPercent: -6, scale: 1.12 }, { yPercent: 6, scale: 1.12, ease: 'none', scrollTrigger: { trigger: im.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
 
-  /* estrutura: rolagem horizontal fixada (desktop) */
+  /* estrutura: a seção para na tela, os ambientes passam para o lado e só depois a página desce (desktop e celular) */
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 761px)', () => {
-    const track = $('#hsTrack');
-    const dist = () => track.scrollWidth - innerWidth;
+  mm.add('(min-width: 0px)', () => {
+    const track = $('#hsTrack'), hsEl = $('#hs');
+    const dist = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
     const tw = gsap.to(track, { x: () => -dist(), ease: 'none',
-      scrollTrigger: { trigger: '#hs', start: 'center center', end: () => '+=' + dist(), pin: true, scrub: 1, invalidateOnRefresh: true,
+      scrollTrigger: { trigger: hsEl, start: () => hsEl.offsetHeight < innerHeight ? 'center center' : 'top top',
+        end: () => '+=' + dist() * (mqMob.matches ? 1.25 : 1), pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
         onUpdate: s => gsap.set('#hsBar', { scaleX: s.progress }) } });
     $$('.hpar').forEach(im => gsap.fromTo(im, { xPercent: -8 }, { xPercent: 0, ease: 'none',
       scrollTrigger: { trigger: im.closest('.sp'), containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } }));
