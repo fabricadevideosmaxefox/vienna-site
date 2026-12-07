@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VIENNA Buffet & Eventos · Espaço de eventos em Pouso Alegre - MG</title>
-<meta name="description" content="Há mais de 30 anos realizando casamentos, 15 anos, formaturas e eventos corporativos em Pouso Alegre e no Sul de Minas. Buffet próprio, salão de vidro integrado à natureza e estrutura para até 800 convidados.">
+<meta name="description" content="Há mais de 30 anos realizando casamentos, 15 anos, formaturas e eventos corporativos em Pouso Alegre e no Sul de Minas. Buffet próprio, salão de vidro integrado à natureza e estrutura para eventos de 100 a 800 convidados.">
 <meta name="theme-color" content="#17120e">
 <meta property="og:title" content="VIENNA Buffet & Eventos · Pouso Alegre - MG">
 <meta property="og:description" content="Há mais de 30 anos, os grandes momentos do Sul de Minas acontecem aqui. Solicite seu orçamento.">
@@ -258,8 +258,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .gbadge b{font:500 44px/1 var(--font-serif)}
 .stars{color:var(--gold-light);letter-spacing:3px;font-size:15px}
 .gbadge small{display:block;color:var(--ivory-muted);font-size:13px;margin-top:4px}
-.marq{display:flex;gap:24px;width:max-content;animation:tick 70s linear infinite}
-.marq:hover{animation-play-state:paused}
+.marq{display:flex;gap:24px;width:max-content;padding:0 var(--pad);will-change:transform}
+html:not(.anim) .marq{width:auto;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+html:not(.anim) .marq .rv{scroll-snap-align:center}
+.anim .rv{opacity:.42;transition:opacity .6s var(--ease),border-color .6s var(--ease)}
+.anim .rv.cur{opacity:1;border-color:rgba(217,173,95,.5)}
+.rv-count{display:none;align-items:center;gap:16px;margin:36px var(--pad) 0;font-size:13px;letter-spacing:.16em;color:var(--ivory-muted)}
+.anim .rv-count{display:flex}
+.rv-count .bar{flex:1;max-width:260px;height:1px;background:rgba(243,237,226,.2);position:relative}
+.rv-count .bar i{position:absolute;inset:0;background:var(--gold-light);transform-origin:left;transform:scaleX(0)}
 .rv{width:min(460px,82vw);flex:none;padding:36px;border:1px solid rgba(243,237,226,.14);border-radius:var(--r);background:var(--night-2);display:flex;flex-direction:column}
 .rv blockquote{margin:16px 0 0;font:400 22px/1.45 var(--font-serif);flex:1}
 .rv footer{display:flex;align-items:center;gap:12px;margin-top:28px;font-size:13px;color:var(--ivory-muted)}
@@ -371,6 +378,21 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wap .note{grid-column:1/-1;margin:0;font-size:12px;color:var(--ink-muted);text-align:center;min-height:1em}
 @media (max-width:760px){.wap{right:14px;bottom:90px}}
 
+/* ---------- motion: progresso, linha do tempo, etapas, brilho ---------- */
+.progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:60;background:linear-gradient(90deg,var(--corten),var(--gold-light));transform-origin:left;transform:scaleX(0);pointer-events:none}
+.timeline{border-left:0;position:relative}
+.timeline::before,.timeline::after{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--line)}
+.timeline::after{background:var(--gold);transform-origin:top;transform:scaleY(1)}
+.anim .timeline::after{transform:scaleY(var(--p,0))}
+.timeline li::before{left:-4px;transition:background-color .6s var(--ease),transform .6s var(--ease)}
+.anim .timeline li.lit::before{background:var(--gold);transform:rotate(45deg) scale(1.25)}
+.step::after{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:2px;background:var(--gold);transform:scaleX(1);transform-origin:left;transition:transform 1s var(--ease)}
+.step::before{transition:color .8s var(--ease)}
+.anim .step:not(.on)::after{transform:scaleX(0)}
+.anim .step:not(.on)::before{color:var(--line-strong)}
+.ev .sheen{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(255,214,150,.30) 50%,transparent 70%);transform:translateX(-130%)}
+.mbar{display:none}
+
 /* estados iniciais de animação (só com JS) */
 .js .rv-up{opacity:0;transform:translateY(40px)}
 .js .clip{clip-path:inset(100% 0 0 0)}
@@ -396,23 +418,54 @@ button,input,select,textarea{font:inherit;color:inherit}
   .hero-media img{object-position:66% 50%}
   .hero-stats{grid-template-columns:repeat(3,1fr)}
   .stat{padding-right:12px;margin-right:12px}
-  .stat>span{font-size:10px;letter-spacing:.1em}
+  .stat>span{font-size:11px;letter-spacing:.08em}
   .scroll-cue{display:none}
   .sec-head,.story,.food,.quote-grid,.faq-grid,.map{grid-template-columns:1fr}
   .story-media{margin:0 8% 40px 0}
   .badge30{left:auto;right:-6%;top:-30px;transform:scale(.8)}
-  .events .ev:nth-child(n){grid-column:span 6;min-height:420px}
+  .events{gap:14px}
+  .events .ev:nth-child(n){grid-column:span 6;min-height:360px}
+  .events .ev:nth-child(1){min-height:440px}
   .ev p{max-height:none;opacity:1;margin-top:10px}
-  .hs-track{flex-direction:column;width:auto;gap:56px}
-  .hs-intro,.sp{width:100%}
-  .sp-img img{width:100%}
-  .hs-progress{display:none}
+  /* estrutura: carrossel de arrastar */
+  .hs-intro{width:auto;padding:0 var(--pad) 8px}
+  .hs-track{width:auto;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:34px var(--pad) 6px;scroll-padding:0 var(--pad);scrollbar-width:none}
+  .hs-track::-webkit-scrollbar{display:none}
+  .sp{width:80vw;scroll-snap-align:start}
+  .sp-n{font-size:84px;top:-4px}
+  .sp-img img{width:118%;margin-left:-9%}
+  .sp h3{font-size:26px;margin-top:18px}
+  .hs-progress{display:block;margin-top:28px}
+  .hs-hint{display:flex}
+  .gal{columns:2;column-gap:10px}
+  .gi{margin-bottom:10px}
+  .gal-filters{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad) * -1);padding:0 var(--pad);scrollbar-width:none}
+  .gal-filters::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .steps{gap:14px}
+  .rv{padding:26px}
+  .rv blockquote{font-size:20px}
+  .rv footer{display:block;line-height:1.6}
+  .rv .src{display:flex;margin:10px 0 0}
+  /* barra fixa de orçamento no polegar */
+  .mbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:39;padding:10px 82px calc(10px + env(safe-area-inset-bottom)) 14px;background:rgba(250,247,242,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -1px 0 var(--line);transform:translateY(110%);transition:transform .5s var(--ease)}
+  .mbar.on{transform:none}
+  .mbar .btn{width:100%;height:50px;padding:0 16px}
+  .wa{right:14px;bottom:calc(8px + env(safe-area-inset-bottom));width:56px;height:56px}
+  .wap{bottom:calc(76px + env(safe-area-inset-bottom))}
+  .foot{padding-bottom:96px}
   .feat,.steps{grid-template-columns:1fr}
   .feat div,.feat div+div{border-left:0;padding-left:0;border-bottom:1px solid var(--line);padding-bottom:28px}
   .form{grid-template-columns:1fr}
   .map iframe{min-height:300px}
   .foot-top{grid-template-columns:1fr}
 }
+.hs-hint{display:none;align-items:center;gap:10px;margin:16px var(--pad) 0;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-muted)}
+.hs-hint svg{width:22px;height:10px;stroke:var(--corten);fill:none;animation:nudge 1.8s var(--ease) infinite}
+@keyframes nudge{0%,100%{transform:none}50%{transform:translateX(6px)}}
+@media (max-width:760px){.hs-hint{display:flex}}
+@media (hover:none){.gi figcaption{opacity:1;transform:none;padding:28px 12px 10px;font-size:12px}}
+@media (pointer:coarse){.chip{height:44px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
@@ -420,6 +473,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 </head>
 <body>
 
+<div class="progress" id="progress" aria-hidden="true"></div>
 <div class="intro" aria-hidden="true"><img src="img/vienna-logo-branco.svg" alt=""></div>
 
 <!-- ================= HEADER ================= -->
@@ -460,7 +514,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <div class="hero-in wrap">
     <p class="eyebrow hero-fade">Buffet & Eventos · Pouso Alegre — MG</p>
     <h1 class="h-display split" id="heroTitle">Há mais de 30 anos, os grandes momentos do Sul de Minas <em>acontecem aqui.</em></h1>
-    <p class="lead hero-fade">Buffet próprio, um salão de vidro cercado pela natureza e uma equipe que cuida de cada detalhe — para receber de 30 a 800 convidados.</p>
+    <p class="lead hero-fade">Buffet próprio, um salão de vidro cercado pela natureza e uma equipe que cuida de cada detalhe — para receber de 100 a 800 convidados.</p>
     <div class="hero-cta hero-fade">
       <a class="btn btn-primary magnetic" href="#orcamento"><span>Solicitar orçamento</span><svg class="arrow" viewBox="0 0 18 10" fill="none" stroke="currentColor"><path d="M0 5h17M13 1l4 4-4 4"/></svg></a>
       <a class="btn btn-ghost magnetic" href="#estrutura"><span>Conhecer o espaço</span></a>
@@ -567,10 +621,11 @@ button,input,select,textarea{font:inherit;color:inherit}
       <article class="sp"><span class="sp-n" aria-hidden="true">05</span><div class="sp-img"><img class="hpar" src="img/aerea.jpg" alt="Vista aérea do prédio com a marquise de corten e o estacionamento" loading="lazy"></div><h3>Chegada e estacionamento</h3><p>Estacionamento privativo e amplo, com acesso para pessoas com deficiência.</p></article>
     </div>
     <div class="hs-progress"><i id="hsBar"></i></div>
+  <p class="hs-hint" aria-hidden="true">Arraste para o lado <svg viewBox="0 0 22 10"><path d="M0 5h21M17 1l4 4-4 4"/></svg></p>
   </div>
   <div class="wrap">
     <div class="feat">
-      <div class="rv-up"><svg viewBox="0 0 30 30"><circle cx="11" cy="10" r="4"/><circle cx="21" cy="11" r="3"/><path d="M3 25c1-5 4-8 8-8s7 3 8 8M18 17c3 0 6 2 7 7"/></svg><b>De 30 a 800 convidados</b><span>Do jantar íntimo à grande festa.</span></div>
+      <div class="rv-up"><svg viewBox="0 0 30 30"><circle cx="11" cy="10" r="4"/><circle cx="21" cy="11" r="3"/><path d="M3 25c1-5 4-8 8-8s7 3 8 8M18 17c3 0 6 2 7 7"/></svg><b>De 100 a 800 convidados</b><span>Da festa intimista ao grande evento.</span></div>
       <div class="rv-up"><svg viewBox="0 0 30 30"><path d="M6 4v10a4 4 0 0 0 4 4v8M10 4v8M14 4v10a4 4 0 0 1-4 4M22 26V4c-3 2-4 6-4 10h4"/></svg><b>Buffet próprio</b><span>Cozinha completa e cardápios sob medida.</span></div>
       <div class="rv-up"><svg viewBox="0 0 30 30"><path d="M15 27c-6-4-9-9-9-14a9 9 0 0 1 18 0c0 5-3 10-9 14z"/><circle cx="15" cy="13" r="3"/></svg><b>Integrado à natureza</b><span>Vista para os morros e jardins.</span></div>
       <div class="rv-up"><svg viewBox="0 0 30 30"><rect x="4" y="8" width="22" height="14" rx="2"/><path d="M9 22v3M21 22v3M8 15h14"/></svg><b>Estacionamento privativo</b><span>Comodidade e segurança na chegada.</span></div>
@@ -653,6 +708,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <article class="rv"><span class="stars">★★★★★</span><blockquote>“Local muito bonito. Sacada nos fundos do salão com boa vista para a natureza.”</blockquote><footer><b>Avaliação no Google</b> · mar/2026<span class="src"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.6 14.7a7.2 7.2 0 0 1 0-4.6v-3H1.8a12 12 0 0 0 0 10.6z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.2.6 4.4 1.7l3.3-3.3A12 12 0 0 0 1.8 7.1l3.8 3c.9-2.8 3.4-5.3 6.4-5.3z"/></svg>Google</span></footer></article>
     <article class="rv"><span class="stars">★★★★★</span><blockquote>“Excelente, desde o primeiro contato até a prestação do serviço no dia.”</blockquote><footer><b>Cintia</b> · casamento · jun/2015<span class="src">Casamentos.com.br</span></footer></article>
   </div>
+  <div class="rv-count" aria-hidden="true"><span id="rvNum">01</span><span class="bar"><i id="rvBar"></i></span><span id="rvTot">05</span></div>
 </section>
 
 <!-- ================= PROCESSO ================= -->
@@ -721,7 +777,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <div class="f"><label for="whats">WhatsApp</label><input id="whats" name="whats" type="tel" inputmode="tel" autocomplete="tel" placeholder="(35) 9 0000-0000" required></div>
       <div class="f"><label for="data">Data do evento</label><input id="data" name="data" type="date"></div>
       <div class="f"><label for="conv">Convidados</label>
-        <select id="conv" name="conv"><option>Até 100</option><option>100 a 200</option><option selected>200 a 400</option><option>400 a 600</option><option>600 a 800</option><option>Ainda não sei</option></select></div>
+        <select id="conv" name="conv"><option>100 a 200</option><option selected>200 a 400</option><option>400 a 600</option><option>600 a 800</option><option>Ainda não sei</option></select></div>
       <div class="f full"><label for="msg">Conte um pouco sobre o evento <span style="text-transform:none;letter-spacing:0">(opcional)</span></label><textarea id="msg" name="msg"></textarea></div>
       <button class="btn btn-primary" type="submit"><span>Enviar pelo WhatsApp</span><svg class="arrow" viewBox="0 0 18 10" fill="none" stroke="currentColor"><path d="M0 5h17M13 1l4 4-4 4"/></svg></button>
       <p class="note" id="formNote">Seus dados são usados apenas para responder o seu pedido.</p>
@@ -739,7 +795,7 @@ button,input,select,textarea{font:inherit;color:inherit}
         <p class="lead rv-up">Não encontrou sua resposta? Fale com a gente pelo WhatsApp.</p>
       </div>
       <div class="faq">
-        <details class="rv-up"><summary>Quantos convidados o espaço comporta?<i></i></summary><p>O VIENNA recebe eventos de 30 a 800 convidados. Ajustamos a montagem do salão ao tamanho da sua festa.</p></details>
+        <details class="rv-up"><summary>Quantos convidados o espaço comporta?<i></i></summary><p>O VIENNA recebe eventos de 100 a 800 convidados. Ajustamos a montagem do salão ao tamanho da sua festa.</p></details>
         <details class="rv-up"><summary>Posso fazer a cerimônia no próprio espaço?<i></i></summary><p>Sim. Temos gramado para cerimônia ao ar livre, além do salão para a recepção e a festa.</p></details>
         <details class="rv-up"><summary>O buffet é do próprio VIENNA?<i></i></summary><p>Sim. A gastronomia é nossa origem: montamos o cardápio com você e oferecemos degustação antes do evento.</p></details>
         <details class="rv-up"><summary>Tem estacionamento e acessibilidade?<i></i></summary><p>Sim. Estacionamento privativo e acesso para pessoas com deficiência, inclusive no estacionamento.</p></details>
@@ -752,10 +808,10 @@ button,input,select,textarea{font:inherit;color:inherit}
       <div class="map-info">
         <p class="eyebrow">Como chegar</p>
         <h3>Estrada das Palmeiras, Bairro das Palmeiras</h3>
-        <p class="caption" style="font-size:15px;line-height:1.6">Distrito Industrial · Pouso Alegre — MG · 37550-000<br>Use a rota do Waze ou do Google Maps até a nossa portaria.</p>
+        <p class="caption" style="font-size:15px;line-height:1.6">Distrito Industrial · Pouso Alegre — MG · 37550-000<br>Use a rota do Google Maps até a nossa portaria.</p>
         <div class="btns">
           <a class="btn btn-primary" href="https://www.google.com/maps/dir/?api=1&destination=-22.2842521,-45.8742256" target="_blank" rel="noopener"><span>Google Maps</span></a>
-          <a class="btn btn-line" href="https://waze.com/ul?ll=-22.2842521,-45.8742256&navigate=yes" target="_blank" rel="noopener"><span>Waze</span></a>
+          <a class="btn btn-line" href="https://search.google.com/local/writereview?placeid=ChIJiy2G_a_Hy5QRe7Mk1B2CCmI" target="_blank" rel="noopener"><span>Deixe sua avaliação</span></a>
         </div>
       </div>
       <iframe title="Mapa: VIENNA Buffet & Eventos" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=-22.2842521,-45.8742256&z=14&output=embed"></iframe>
@@ -774,7 +830,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <div><h4>Endereço</h4><p style="margin:0">Estrada das Palmeiras, s/n<br>Bairro das Palmeiras — Distrito Industrial<br>Pouso Alegre — MG · 37550-000</p></div>
     </div>
     <p class="foot-big" aria-hidden="true">VIENNA</p>
-    <div class="foot-bot"><span>© <span id="yr">2026</span> VIENNA Buffet & Eventos</span><span>Fotos: Marcia Borges & Alencar Junior, Lucas Loyola e arquivo VIENNA</span></div>
+    <div class="foot-bot"><span>© <span id="yr">2026</span> VIENNA Buffet & Eventos</span><span>Fotos: Marcia Borges & Alencar Junior, Lucas Loyola e arquivo VIENNA</span><span>Desenvolvido por <a href="https://api.whatsapp.com/send?phone=5535999543450&amp;text=Ol%C3%A1%2C%20Crescer%20Clientes!%20Vi%20o%20site%20do%20VIENNA%20e%20quero%20saber%20mais." target="_blank" rel="noopener" style="color:var(--ivory);text-decoration:underline;text-underline-offset:3px">Crescer Clientes</a></span></div>
   </div>
 </footer>
 
@@ -783,6 +839,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   <svg class="ic-wa" viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.8 9.8 0 1 1 8.3 4.6zm8.4-18.2A11.8 11.8 0 0 0 1.7 17.7L0 24l6.4-1.7a11.8 11.8 0 0 0 5.6 1.4c6.5 0 11.8-5.3 11.8-11.8 0-3.2-1.2-6.1-3.4-8.3z"/></svg>
 </a>
 
+<div class="mbar" id="mbar"><a class="btn btn-primary" href="#orcamento"><span>Solicitar orçamento</span><svg class="arrow" viewBox="0 0 18 10" fill="none" stroke="currentColor"><path d="M0 5h17M13 1l4 4-4 4"/></svg></a></div>
+
 <div class="wap" id="wap" role="dialog" aria-labelledby="wapTitle" aria-hidden="true">
   <div class="wap-hd"><span class="av"><img src="img/vienna-logo-preto.svg" alt=""></span><div><b id="wapTitle">VIENNA</b><small>Responde em poucos minutos</small></div></div>
   <p class="wap-bubble">Olá! Conte rapidinho sobre o seu evento e já seguimos a conversa no WhatsApp com o orçamento.</p>
@@ -790,7 +848,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     <div class="f"><label for="wNome">Seu nome</label><input id="wNome" name="nome" autocomplete="name" required></div>
     <div class="f"><label for="wWhats">WhatsApp</label><input id="wWhats" name="whats" type="tel" inputmode="tel" autocomplete="tel" placeholder="(35) 9 0000-0000" required></div>
     <div class="f half"><label for="wTipo">Evento</label><select id="wTipo" name="tipo"><option>Casamento</option><option>15 anos</option><option>Formatura</option><option>Corporativo</option><option>Aniversário</option><option>Outro</option></select></div>
-    <div class="f half"><label for="wConv">Convidados</label><select id="wConv" name="conv"><option>Até 100</option><option>100 a 200</option><option selected>200 a 400</option><option>400 a 600</option><option>600 a 800</option><option>Ainda não sei</option></select></div>
+    <div class="f half"><label for="wConv">Convidados</label><select id="wConv" name="conv"><option>100 a 200</option><option selected>200 a 400</option><option>400 a 600</option><option>600 a 800</option><option>Ainda não sei</option></select></div>
     <div class="f"><label for="wData">Data do evento</label><input id="wData" name="data" type="date"></div>
     <button class="btn" type="submit"><span>Continuar no WhatsApp</span></button>
     <p class="note" id="wapNote" aria-live="polite"></p>
@@ -807,6 +865,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 (() => {
@@ -873,13 +932,38 @@ button,input,select,textarea{font:inherit;color:inherit}
   }
 
   /* ---------- header ---------- */
-  const hdr = $('#hdr'); let lastY = 0;
+  const hdr = $('#hdr'), prog = $('#progress'), mbar = $('#mbar'); let lastY = 0, quoteInView = false;
+  new IntersectionObserver(es => { quoteInView = es.some(e => e.isIntersecting); onScroll(scrollY); }, { rootMargin: '0px 0px -20% 0px' })
+    .observe($('#orcamento'));
   const onScroll = y => {
+    prog.style.transform = `scaleX(${Math.min(1, y / Math.max(1, document.documentElement.scrollHeight - innerHeight))})`;
+    mbar.classList.toggle('on', y > innerHeight * .8 && !quoteInView && !$('#wap').classList.contains('on'));
     hdr.classList.toggle('solid', y > innerHeight * .75);
     hdr.classList.toggle('hide', y > lastY && y > innerHeight * 1.2 && !root.classList.contains('menu-open'));
     lastY = y;
   };
   addEventListener('scroll', () => onScroll(scrollY), { passive: true });
+
+  /* ---------- estrutura no celular: carrossel de arrastar ---------- */
+  const hs = $('#hs'), track = $('#hsTrack'), hsIntro = $('.hs-intro'), hsBar = $('#hsBar');
+  const mqMob = matchMedia('(max-width: 760px)');
+  const placeIntro = () => mqMob.matches ? hs.insertBefore(hsIntro, track) : track.prepend(hsIntro);
+  placeIntro(); mqMob.addEventListener('change', placeIntro);
+  let hsTick = false;
+  track.addEventListener('scroll', () => {
+    if (!mqMob.matches || hsTick) return; hsTick = true;
+    requestAnimationFrame(() => {
+      hsTick = false;
+      const max = track.scrollWidth - track.clientWidth;
+      hsBar.style.transform = `scaleX(${max > 0 ? track.scrollLeft / max : 0})`;
+      if (reduce) return;
+      const mid = track.clientWidth / 2;
+      $$('.sp', track).forEach(sp => {
+        const r = sp.getBoundingClientRect(), off = (r.left + r.width / 2 - mid) / track.clientWidth;
+        $('img', sp).style.transform = `translateX(${(-off * 14).toFixed(2)}%)`;
+      });
+    });
+  }, { passive: true });
 
   /* ---------- menu mobile ---------- */
   const burger = $('#burger');
@@ -896,6 +980,15 @@ button,input,select,textarea{font:inherit;color:inherit}
   $$('.chip').forEach(c => c.addEventListener('click', () => {
     $$('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
     const f = c.dataset.f;
+    if (hasGsap && !reduce && window.Flip) {
+      const state = Flip.getState(items);
+      items.forEach(it => it.classList.toggle('out', f !== 'all' && it.dataset.c !== f));
+      Flip.from(state, { duration: .75, ease: 'power3.inOut', stagger: .025, absolute: true,
+        onEnter: els => gsap.fromTo(els, { opacity: 0, scale: .92 }, { opacity: 1, scale: 1, duration: .6, delay: .15 }),
+        onLeave: els => gsap.to(els, { opacity: 0, scale: .92, duration: .35 }),
+        onComplete: () => ScrollTrigger.refresh() });
+      return;
+    }
     items.forEach(it => it.classList.toggle('out', f !== 'all' && it.dataset.c !== f));
     if (hasGsap && !reduce) {
       gsap.fromTo(items.filter(i => !i.classList.contains('out')), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .7, stagger: .05, ease: 'power3.out' });
@@ -931,6 +1024,7 @@ button,input,select,textarea{font:inherit;color:inherit}
     wap.classList.toggle('on', open); waBtn.classList.toggle('open', open);
     wap.setAttribute('aria-hidden', !open); waBtn.setAttribute('aria-expanded', open);
     waBtn.setAttribute('aria-label', open ? 'Fechar formulário' : 'Falar no WhatsApp');
+    onScroll(scrollY);
     if (open) setTimeout(() => $('#wNome').focus({ preventScroll: true }), 350);
   };
   waBtn.addEventListener('click', e => { e.preventDefault(); setWap(!wap.classList.contains('on')); });
@@ -1059,6 +1153,45 @@ button,input,select,textarea{font:inherit;color:inherit}
       scrollTrigger: { trigger: im.closest('.sp'), containerAnimation: tw, start: 'left right', end: 'right left', scrub: true } }));
   });
 
+  root.classList.add('anim');
+
+  /* história: a linha do tempo se desenha e cada marco acende */
+  const tline = $('.timeline');
+  if (tline) {
+    gsap.fromTo(tline, { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: tline, start: 'top 72%', end: 'bottom 60%', scrub: true } });
+    $$('li', tline).forEach(li => ScrollTrigger.create({ trigger: li, start: 'top 68%', onEnter: () => li.classList.add('lit'), onLeaveBack: () => li.classList.remove('lit') }));
+  }
+
+  /* eventos: um brilho de luz quente atravessa cada foto ao entrar */
+  $$('.ev').forEach(ev => {
+    const sh = document.createElement('span'); sh.className = 'sheen'; sh.setAttribute('aria-hidden', 'true'); ev.appendChild(sh);
+    gsap.fromTo(sh, { xPercent: -130 }, { xPercent: 130, duration: 1.8, ease: 'power2.inOut', delay: .25, scrollTrigger: { trigger: ev, start: 'top 75%', once: true } });
+  });
+
+  /* como funciona: as etapas acendem em ordem */
+  ScrollTrigger.batch('.step', { start: 'top 78%',
+    onEnter: b => b.forEach((s, i) => setTimeout(() => s.classList.add('on'), i * 220)),
+    onLeaveBack: b => b.forEach(s => s.classList.remove('on')) });
+
+  /* números da estrutura e do Google contam ao aparecer */
+  $$('.gbadge b').forEach(b => { const o = { v: 0 }, to = parseFloat(b.textContent.replace(',', '.'));
+    if (!isNaN(to)) gsap.to(o, { v: to, duration: 1.8, ease: 'power2.out', scrollTrigger: { trigger: b, start: 'top 85%', once: true }, onUpdate: () => b.textContent = o.v.toFixed(1).replace('.', ',') }); });
+
+  /* depoimentos: carrossel fixado — a página só desce depois de passar todos */
+  const marq = $('#marq'), rvSec = $('#depoimentos'), rvCards = $$('.rv', marq), rvNum = $('#rvNum'), rvBar = $('#rvBar');
+  $('#rvTot').textContent = String(rvCards.length).padStart(2, '0');
+  rvCards[0].classList.add('cur');
+  const rvDist = () => Math.max(0, marq.scrollWidth - document.documentElement.clientWidth);
+  gsap.to(marq, { x: () => -rvDist(), ease: 'none',
+    scrollTrigger: { trigger: rvSec, start: () => rvSec.offsetHeight < innerHeight ? 'center center' : 'top top',
+      end: () => '+=' + rvDist() * 1.15, pin: true, scrub: 1, anticipatePin: 1, invalidateOnRefresh: true,
+      onUpdate: st => {
+        rvBar.style.transform = `scaleX(${st.progress})`;
+        const i = Math.min(rvCards.length - 1, Math.round(st.progress * (rvCards.length - 1)));
+        rvNum.textContent = String(i + 1).padStart(2, '0');
+        rvCards.forEach((c, k) => c.classList.toggle('cur', k === i));
+      } } });
+
   /* botões magnéticos */
   if (matchMedia('(pointer:fine)').matches) $$('.magnetic').forEach(b => {
     b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect();
@@ -1069,7 +1202,8 @@ button,input,select,textarea{font:inherit;color:inherit}
   /* número gigante do rodapé desliza */
   gsap.from('.foot-big', { yPercent: 40, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 
-  addEventListener('load', () => ScrollTrigger.refresh());
+  ScrollTrigger.sort();
+  addEventListener('load', () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
 })();
 </script>
 </body>

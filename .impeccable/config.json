@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-07T17:05:04.516Z",
+        "reason": "Claude: eyebrow label above section headings is a defined style in the VIENNA design system (tokens.json 'eyebrow', README §5 hierarchy eyebrow → heading-1)"
+      }
+    ]
+  }
+}
